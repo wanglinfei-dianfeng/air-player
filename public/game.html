@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="description" content="机场大亨 - 模拟经营游戏">
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  <title>机场大亨</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:100%;height:100%;overflow:hidden;background:#0d1b2a}
+    .splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e3a5f,#0d1b2a);z-index:9999;transition:opacity .5s}
+    .splash.hide{opacity:0;pointer-events:none}
+    .icon{font-size:64px;animation:b 2s ease-in-out infinite}
+    @keyframes b{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+    .name{font-size:28px;color:#fff;font-weight:bold;margin:16px 0 8px}
+    .loading{width:200px;height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-top:24px;overflow:hidden}
+    .bar{height:100%;background:linear-gradient(90deg,#4facfe,#00f2fe);width:0;transition:width .3s}
+    .tip{position:absolute;bottom:20px;font-size:12px;color:rgba(255,255,255,.4)}
+    iframe{width:100%;height:100%;border:none}
+  </style>
+</head>
+<body>
+  <div class="splash" id="s">
+    <div class="icon">✈️</div>
+    <div class="name">机场大亨</div>
+    <div class="loading"><div class="bar" id="bar"></div></div>
+    <div class="tip">横屏游玩体验更佳</div>
+  </div>
+  <iframe id="game" style="display:none"></iframe>
+  <script>
+    (function(){
+      var bar=document.getElementById('bar'),splash=document.getElementById('s'),game=document.getElementById('game');
+      var p=0,t=setInterval(function(){p+=Math.random()*15;if(p>=100){p=100;clearInterval(t);setTimeout(load,200)}bar.style.width=p+'%'},200);
+      function load(){
+        var u=location.href.replace(/[^\/]+$/,'');
+        game.src=u;game.style.display='block';splash.classList.add('hide');
+      }
+    })();
+  </script>
+</body>
+</html>

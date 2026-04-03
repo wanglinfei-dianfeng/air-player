@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1e3a5f">
+  <meta name="description" content="机场大亨 - 一款模拟经营类游戏，建设你的航空帝国！">
+  
+  <!-- 4399小游戏必需 -->
+  <meta name="renderer" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+  
+  <title>机场大亨 - Airport Tycoon</title>
+  
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+    }
+    
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0d1b2a 100%);
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    
+    .loading-screen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .logo {
+      font-size: 72px;
+      margin-bottom: 24px;
+      animation: float 2s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-15px) rotate(5deg); }
+    }
+    
+    .title {
+      font-size: 36px;
+      color: #fff;
+      font-weight: bold;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+      margin-bottom: 8px;
+    }
+    
+    .subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 48px;
+      letter-spacing: 2px;
+    }
+    
+    .progress-wrap {
+      width: 260px;
+      margin-bottom: 16px;
+    }
+    
+    .progress-bar {
+      height: 4px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    .progress-text {
+      text-align: center;
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 12px;
+    }
+    
+    .tips {
+      position: absolute;
+      bottom: 24px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+    }
+    
+    .error-box {
+      text-align: center;
+      display: none;
+    }
+    
+    .error-box.show { display: block; }
+    .error-box .icon { font-size: 48px; margin-bottom: 16px; }
+    .error-box .msg { color: rgba(255,255,255,0.7); margin-bottom: 24px; }
+    .error-box .btn {
+      padding: 10px 28px;
+      background: linear-gradient(90deg, #4facfe, #00f2fe);
+      border: none;
+      border-radius: 20px;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    #game-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+    }
+    
+    #game-frame.show { display: block; }
+  </style>
+</head>
+<body>
+  <!-- 加载页 -->
+  <div class="loading-screen" id="loading">
+    <div class="logo">✈️</div>
+    <div class="title">机场大亨</div>
+    <div class="subtitle">AIRPORT TYCOON</div>
+    
+    <div class="progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">正在加载...</div>
+    </div>
+    
+    <div class="error-box" id="errorBox">
+      <div class="icon">⚠️</div>
+      <div class="msg" id="errorMsg">加载失败，请重试</div>
+      <button class="btn" onclick="location.reload()">重新加载</button>
+    </div>
+    
+    <div class="tips">📱 建议横屏游玩获得最佳体验</div>
+  </div>
+  
+  <!-- 游戏内容 -->
+  <iframe id="game-frame" allowfullscreen></iframe>
+
+  <script>
+    (function() {
+      var progress = 0;
+      var progressFill = document.getElementById('progressFill');
+      var progressText = document.getElementById('progressText');
+      var loading = document.getElementById('loading');
+      var errorBox = document.getElementById('errorBox');
+      var errorMsg = document.getElementById('errorMsg');
+      var gameFrame = document.getElementById('game-frame');
+      
+      var steps = [
+        { p: 25, t: '初始化游戏...' },
+        { p: 50, t: '加载地图资源...' },
+        { p: 75, t: '加载游戏数据...' },
+        { p: 100, t: '准备就绪！' }
+      ];
+      
+      function simulateLoading(i) {
+        if (i >= steps.length) {
+          setTimeout(enterGame, 300);
+          return;
+        }
+        progressFill.style.width = steps[i].p + '%';
+        progressText.textContent = steps[i].t;
+        setTimeout(function() { simulateLoading(i + 1); }, 400 + Math.random() * 300);
+      }
+      
+      function enterGame() {
+        // 跳转到主游戏页面
+        var target = window.location.href.replace('start.html', '');
+        if (!target.endsWith('/')) target += '/';
+        
+        // 检查是否在iframe中（4399环境）
+        if (window.parent !== window) {
+          // 在iframe中，直接跳转
+          window.location.href = target;
+        } else {
+          // 独立页面，替换当前页面
+          loading.classList.add('fade-out');
+          setTimeout(function() {
+            window.location.href = target;
+          }, 500);
+        }
+      }
+      
+      function showError(msg) {
+        progressFill.parentElement.parentElement.style.display = 'none';
+        progressText.style.display = 'none';
+        errorBox.classList.add('show');
+        errorMsg.textContent = msg;
+      }
+      
+      // 全局错误处理
+      window.onerror = function(m) {
+        showError('游戏加载失败');
+        return true;
+      };
+      
+      // 开始加载
+      setTimeout(function() { simulateLoading(0); }, 500);
+      
+      // 防止双击缩放
+      var last = 0;
+      document.addEventListener('touchend', function(e) {
+        var now = Date.now();
+        if (now - last <= 300) e.preventDefault();
+        last = now;
+      });
+    })();
+  </script>
+</body>
+</html>
